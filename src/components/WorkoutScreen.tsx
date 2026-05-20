@@ -14,6 +14,7 @@ import { clipEngine } from '../services/clipEngine';
 import { BodyType } from '../services/bodyTypeEngine';
 import { useWorkoutSync } from '../hooks/useWorkoutSync';
 import { FocusPanel, TimerPanel, RepsPanel, EnginePanel, SensePanel, CoachPanel } from './WorkoutPanels';
+import NeonCoach from './NeonCoach';
 
 // ── Web Worker (Vite native worker bundling) ──────────────────────────────────
 const createPoseWorker = () =>
@@ -760,7 +761,7 @@ export const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ exercise, onEnd, o
         {renderDraggablePanel('reps', '', <RepsPanel reps={engineState.reps} statusColor={statusColor} />)}
         {renderDraggablePanel('engine', '', <EnginePanel status={engineState.status} statusColor={statusColor} />)}
         {renderDraggablePanel('sense', '', <SensePanel clipEngine={clipEngine} clipResult={clipResult} />)}
-        {renderDraggablePanel('coach', 'workout-coach-panel', <CoachPanel status={engineState.status} stage={engineState.stage} frameScore={engineState.frameScore} reps={engineState.reps} />)}
+        {renderDraggablePanel('coach', 'workout-coach-panel', <NeonCoach status={engineState.status} frameScore={engineState.frameScore} reps={engineState.reps} onEncourage={() => setFeedbackAnnouncement('Boost! Keep the flow strong!')} />)}
       </div>
 
       {/* MID-SET MISMATCH ALERT */}
