@@ -13,7 +13,7 @@ import { poseLockService } from '../services/poseLockService';
 import { clipEngine } from '../services/clipEngine';
 import { BodyType } from '../services/bodyTypeEngine';
 import { useWorkoutSync } from '../hooks/useWorkoutSync';
-import { FocusPanel, TimerPanel, RepsPanel, EnginePanel, SensePanel } from './WorkoutPanels';
+import { FocusPanel, TimerPanel, RepsPanel, EnginePanel, SensePanel, CoachPanel } from './WorkoutPanels';
 
 // ── Web Worker (Vite native worker bundling) ──────────────────────────────────
 const createPoseWorker = () =>
@@ -52,13 +52,9 @@ const srOnly: React.CSSProperties = {
   clipPath: 'inset(50%)',
   whiteSpace: 'nowrap',
   border: 0,
-export const WorkoutScreen: React.FC<WorkoutScreenProps> = ({
-  exercise,
-  onEnd,
-  onAutoDetect,
-  bodyType,
-}) => {
-type WorkoutPanelId = 'focus' | 'timer' | 'reps' | 'engine' | 'sense';
+};
+
+type WorkoutPanelId = 'focus' | 'timer' | 'reps' | 'engine' | 'sense' | 'coach';
 
 type PanelPosition = {
   x: number;
@@ -82,7 +78,8 @@ const getDefaultPanelPositions = (): PanelPositions => {
     timer: { x: Math.max(width - 230, 30), y: 30 },
     reps: { x: Math.max(width / 2 - 110, 30), y: Math.max(height - 250, 30) },
     engine: { x: 40, y: Math.max(height - 110, 30) },
-    sense: { x: 280, y: Math.max(height - 110, 30) }
+    sense: { x: 280, y: Math.max(height - 110, 30) },
+    coach: { x: Math.max(width - 280, 30), y: Math.max(height / 2 - 140, 30) }
   };
 };
 
@@ -124,7 +121,8 @@ export const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ exercise, onEnd, o
       timer: React.createRef<HTMLDivElement>(),
       reps: React.createRef<HTMLDivElement>(),
       engine: React.createRef<HTMLDivElement>(),
-      sense: React.createRef<HTMLDivElement>()
+      sense: React.createRef<HTMLDivElement>(),
+      coach: React.createRef<HTMLDivElement>()
     };
   }
 
@@ -762,6 +760,7 @@ export const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ exercise, onEnd, o
         {renderDraggablePanel('reps', '', <RepsPanel reps={engineState.reps} statusColor={statusColor} />)}
         {renderDraggablePanel('engine', '', <EnginePanel status={engineState.status} statusColor={statusColor} />)}
         {renderDraggablePanel('sense', '', <SensePanel clipEngine={clipEngine} clipResult={clipResult} />)}
+        {renderDraggablePanel('coach', 'workout-coach-panel', <CoachPanel status={engineState.status} stage={engineState.stage} frameScore={engineState.frameScore} reps={engineState.reps} />)}
       </div>
 
       {/* MID-SET MISMATCH ALERT */}
@@ -1149,6 +1148,22 @@ export const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ exercise, onEnd, o
         }
         .radar-ping.loading {
           animation: radar-pulse 1s infinite;
+        }
+        .workout-coach-panel {
+          min-width: 260px;
+          max-width: 280px;
+          border-radius: 28px;
+          box-shadow: 0 0 35px rgba(157, 78, 221, 0.18);
+          backdrop-filter: blur(18px);
+          overflow: hidden;
+        }
+        .coach-vibe {
+          animation: neon-breath 3.5s ease-in-out infinite alternate;
+        }
+        @keyframes neon-breath {
+          0% { box-shadow: inset 0 0 0 rgba(255,255,255,0); }
+          50% { box-shadow: inset 0 0 18px rgba(157, 78, 221, 0.14); }
+          100% { box-shadow: inset 0 0 28px rgba(157, 78, 221, 0.24); }
         }
         @keyframes shake-alert {
           0%, 100% { transform: translateX(-50%); }
